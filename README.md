@@ -14,3 +14,6 @@ Open index.html in your browser. No installation needed.
 
 ## Built With
 HTML, CSS and JavaScript.
+
+## Author
+Arril Ricajane O. Carlos
