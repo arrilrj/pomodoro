@@ -308,3 +308,81 @@ function playFinishSound() {
   const audioContext = new AudioCtx();
   const sequence = getSoundSequence(state.soundPreset);
 
+  sequence.forEach((tone) => {
+    playTone(audioContext, tone.frequency, tone.startAt, tone.duration, tone.volume);
+  });
+
+  setTimeout(() => audioContext.close().catch(() => {}), 2200);
+}
+
+function showToast(message) {
+  const toast = document.createElement("div");
+  toast.textContent = message;
+  toast.style.position = "fixed";
+  toast.style.left = "50%";
+  toast.style.bottom = "22px";
+  toast.style.transform = "translateX(-50%) translateY(18px)";
+  toast.style.minWidth = "220px";
+  toast.style.maxWidth = "min(90vw, 360px)";
+  toast.style.padding = "12px 16px";
+  toast.style.borderRadius = "999px";
+  toast.style.background = "rgba(93, 77, 130, 0.94)";
+  toast.style.color = "#fff";
+  toast.style.fontWeight = "700";
+  toast.style.letterSpacing = "0.02em";
+  toast.style.boxShadow = "0 18px 30px rgba(86, 69, 117, 0.18)";
+  toast.style.opacity = "0";
+  toast.style.transition = "opacity 0.25s ease, transform 0.25s ease";
+  toast.style.zIndex = "30";
+  toast.style.textAlign = "center";
+
+  document.body.appendChild(toast);
+
+  requestAnimationFrame(() => {
+    toast.style.opacity = "1";
+    toast.style.transform = "translateX(-50%) translateY(0)";
+  });
+
+  setTimeout(() => {
+    toast.style.opacity = "0";
+    toast.style.transform = "translateX(-50%) translateY(18px)";
+    setTimeout(() => toast.remove(), 300);
+  }, 2200);
+}
+
+function triggerSessionAlert() {
+  const message = state.mode === "focus" ? "Time to focus!" : "Break time!";
+
+  if ("Notification" in window && Notification.permission === "granted") {
+    new Notification(message);
+  }
+
+  playFinishSound();
+  showToast(message);
+}
+
+function triggerWarningAlert() {
+  if ("Notification" in window && Notification.permission === "granted") {
+    new Notification("5 seconds left!");
+  }
+
+  playWarningSound();
+  showToast("5 seconds left!");
+}
+
+function advanceCycle() {
+  if (state.mode === "focus") {
+    state.completedFocusSessions += 1;
+    state.streakCount = state.completedFocusSessions;
+    state.sessionHistory.push(Date.now());
+    state.lastCompletedFocusAt = Date.now();
+
+    if (state.completedFocusSessions % 4 === 0) {
+      state.mode = "longBreak";
+    } else {
+      state.mode = "shortBreak";
+    }
+  } else {
+    state.mode = "focus";
+  }
+
