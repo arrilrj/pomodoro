@@ -1,4 +1,4 @@
-const STORAGE_KEY = "petal-pomodoro-state-v1";
+﻿const STORAGE_KEY = "petal-pomodoro-state-v1";
 const SOUND_PRESETS = {
   "soft-chime": [
     { frequency: 660, startAt: 0, duration: 0.45, volume: 0.12 },
@@ -691,3 +691,83 @@ const mascotPosition = {
   y: 0,
 };
 
+function syncMascotPosition(x, y) {
+  const maxX = window.innerWidth - mascotStageSize.width;
+  const maxY = window.innerHeight - mascotStageSize.height;
+  const clampedX = clamp(x, 0, Math.max(maxX, 0));
+  const clampedY = clamp(y, 0, Math.max(maxY, 0));
+
+  mascotStage.style.left = `${clampedX}px`;
+  mascotStage.style.top = `${clampedY}px`;
+  mascotPosition.x = clampedX;
+  mascotPosition.y = clampedY;
+}
+
+function bindMascotDrag() {
+  mascotStage.addEventListener("pointerdown", (event) => {
+    mascotDrag.active = true;
+    mascotStage.setPointerCapture(event.pointerId);
+
+    const currentLeft = parseFloat(mascotStage.style.left || `${mascotPosition.x}`) || mascotPosition.x;
+    const currentTop = parseFloat(mascotStage.style.top || `${mascotPosition.y}`) || mascotPosition.y;
+    mascotDrag.offsetX = event.clientX - currentLeft;
+    mascotDrag.offsetY = event.clientY - currentTop;
+
+    animeGirl.style.zIndex = "2";
+  });
+
+  mascotStage.addEventListener("pointermove", (event) => {
+    if (!mascotDrag.active) return;
+
+    const nextX = event.clientX - mascotDrag.offsetX;
+    const nextY = event.clientY - mascotDrag.offsetY;
+    syncMascotPosition(nextX, nextY);
+  });
+
+  mascotStage.addEventListener("pointerup", () => {
+    mascotDrag.active = false;
+    animeGirl.style.zIndex = "1";
+  });
+
+  mascotStage.addEventListener("pointerleave", () => {
+    mascotDrag.active = false;
+    animeGirl.style.zIndex = "1";
+  });
+
+  window.addEventListener("resize", () => {
+    const soundRect = soundToggleButton.getBoundingClientRect();
+    const defaultX = clamp(soundRect.right + 10, 0, Math.max(window.innerWidth - mascotStageSize.width, 0));
+    const defaultY = clamp(soundRect.top - 14, 0, Math.max(window.innerHeight - mascotStageSize.height, 0));
+
+    if (!mascotDrag.active) {
+      syncMascotPosition(defaultX, defaultY);
+    } else {
+      syncMascotPosition(mascotPosition.x, mascotPosition.y);
+    }
+  });
+}
+
+function initDefaults() {
+  focusMinutesInput.value = String(defaultSettings.focus);
+  breakMinutesInput.value = String(defaultSettings.shortBreak);
+  themeSelect.value = state.theme;
+  soundPresetSelect.value = state.soundPreset;
+  accentColorInput.value = state.accentColor;
+  setSoundEnabled(state.soundEnabled);
+  state.remainingSeconds = getModeDuration(state.mode);
+  applyTheme(state.theme);
+  applyAccentColor(state.accentColor);
+  setFocusMode(state.isFocusMode);
+
+  const soundRect = soundToggleButton.getBoundingClientRect();
+  const defaultX = clamp(soundRect.right + 10, 0, Math.max(window.innerWidth - mascotStageSize.width, 0));
+  const defaultY = clamp(soundRect.top - 14, 0, Math.max(window.innerHeight - mascotStageSize.height, 0));
+  syncMascotPosition(defaultX, defaultY);
+
+  initTasks();
+  updateDisplay();
+}
+
+bindEvents();
+bindMascotDrag();
+initDefaults();
