@@ -113,3 +113,21 @@
               </div>
             </div>
 
+            <div class="duration-box">
+              <label for="breakMinutes">Break</label>
+              <div class="stepper">
+                <button type="button" data-step="shortBreak" data-direction="down" aria-label="Decrease short break minutes">−</button>
+                <input id="breakMinutes" type="number" value="5" min="1" max="30" />
+                <button type="button" data-step="shortBreak" data-direction="up" aria-label="Increase short break minutes">+</button>
+              </div>
+            </div>
+          </div>
+
+          <div class="cta-row">
+            <button id="startPause" class="action-button primary" type="button">Start</button>
+            <button id="reset" class="action-button secondary" type="button">Reset</button>
+            <button id="focusModeToggle" class="action-button tertiary" type="button" aria-pressed="false">Focus mode</button>
+          </div>
+
+          <button id="returnButton" class="return-button" type="button" aria-label="Return to full layout" hidden>Back</button>
+
