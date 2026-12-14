@@ -386,3 +386,81 @@ function advanceCycle() {
     state.mode = "focus";
   }
 
+  state.remainingSeconds = getModeDuration(state.mode);
+  state.warningIssued = false;
+  state.lastActiveDate = getTodayKey();
+  updateDisplay();
+  triggerSessionAlert();
+}
+
+function tick() {
+  if (state.remainingSeconds > 0 && state.remainingSeconds <= 5 && !state.warningIssued) {
+    state.warningIssued = true;
+    triggerWarningAlert();
+  }
+
+  if (state.remainingSeconds > 0) {
+    state.remainingSeconds -= 1;
+    updateDisplay();
+    return;
+  }
+
+  advanceCycle();
+}
+
+function setFocusMode(enabled) {
+  state.isFocusMode = enabled;
+  pageShell.classList.toggle("focus-mode-active", enabled);
+  focusModeToggle.textContent = enabled ? "Exit focus mode" : "Focus mode";
+  focusModeToggle.setAttribute("aria-pressed", String(enabled));
+  returnButton.textContent = enabled ? "Dashboard" : "Back";
+  returnButton.hidden = !enabled;
+  persistState();
+}
+
+function startTimer() {
+  if (state.isRunning) {
+    stopTimer();
+    return;
+  }
+
+  if ("Notification" in window && Notification.permission === "default") {
+    Notification.requestPermission().catch(() => {});
+  }
+
+  state.isRunning = true;
+  state.warningIssued = false;
+  startPauseButton.textContent = "Pause";
+  state.intervalId = setInterval(tick, 1000);
+  setFocusMode(state.isFocusMode);
+  updateDisplay();
+}
+
+function resetTimer() {
+  stopTimer();
+  state.completedFocusSessions = 0;
+  state.streakCount = 0;
+  state.mode = "focus";
+  state.remainingSeconds = defaultSettings.focus * 60;
+  state.warningIssued = false;
+  state.lastCompletedFocusAt = 0;
+  updateDisplay();
+}
+
+function updateDurationInputValue(stepKey, value) {
+  const sanitized = clamp(value, 1, stepKey === "focus" ? 60 : 30);
+
+  if (stepKey === "focus") {
+    focusMinutesInput.value = String(sanitized);
+  } else {
+    breakMinutesInput.value = String(sanitized);
+  }
+
+  return sanitized;
+}
+
+function adjustDuration(stepKey, direction) {
+  const nextValue = direction === "up" ? 1 : -1;
+  const currentValue = Number(defaultSettings[stepKey]);
+  const updatedValue = clamp(currentValue + nextValue, 1, stepKey === "focus" ? 60 : 30);
+
