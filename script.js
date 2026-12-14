@@ -617,3 +617,77 @@ function bindEvents() {
   focusMinutesInput.addEventListener("input", handleDirectDurationInput);
   breakMinutesInput.addEventListener("input", handleDirectDurationInput);
 
+  soundToggleButton.addEventListener("click", () => {
+    setSoundEnabled(!state.soundEnabled);
+    setTimeout(() => updateDisplay(), 600);
+  });
+
+  themeSelect.addEventListener("change", (event) => {
+    applyTheme(event.target.value);
+  });
+
+  accentColorInput.addEventListener("input", (event) => {
+    applyAccentColor(event.target.value);
+  });
+
+  soundPresetSelect.addEventListener("change", (event) => {
+    state.soundPreset = event.target.value;
+    persistState();
+    setTimeout(() => updateDisplay(), 450);
+  });
+
+  focusModeToggle.addEventListener("click", () => {
+    setFocusMode(!state.isFocusMode);
+  });
+
+  returnButton.addEventListener("click", () => {
+    setFocusMode(false);
+  });
+
+  addTaskButton.addEventListener("click", addTask);
+  taskInput.addEventListener("keydown", (event) => {
+    if (event.key === "Enter") {
+      addTask();
+    }
+  });
+
+  animeGirl.addEventListener("click", (event) => {
+    event.stopPropagation();
+    petMascot();
+  });
+
+  document.addEventListener("keydown", (event) => {
+    const isTypingField = event.target && ["INPUT", "TEXTAREA", "SELECT"].includes(event.target.tagName);
+    if (isTypingField) return;
+
+    if (event.code === "Space") {
+      event.preventDefault();
+      startTimer();
+    }
+
+    if (event.key.toLowerCase() === "r") {
+      resetTimer();
+    }
+
+    if (event.key.toLowerCase() === "m") {
+      setSoundEnabled(!state.soundEnabled);
+      setTimeout(() => updateDisplay(), 600);
+    }
+
+    if (event.key === "Escape" && state.isFocusMode) {
+      setFocusMode(false);
+    }
+  });
+}
+
+const mascotDrag = {
+  active: false,
+  offsetX: 0,
+  offsetY: 0,
+};
+
+const mascotPosition = {
+  x: 0,
+  y: 0,
+};
+
