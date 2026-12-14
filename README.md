@@ -8,3 +8,6 @@ A cute Pomodoro timer to help you focus, take breaks and track your tasks.
 - Task list
 - Sound presets and themes
 - Animated mascot
+
+## Usage
+Open index.html in your browser. No installation needed.
