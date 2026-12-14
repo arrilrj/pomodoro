@@ -375,3 +375,102 @@ h1 {
   align-items: center;
 }
 
+.stat-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 7px 10px;
+  border-radius: 999px;
+  background: rgba(255,255,255,0.64);
+  border: 1px solid var(--line);
+  color: var(--purple-deep);
+  font-size: 0.72rem;
+  font-weight: 700;
+  box-shadow: 0 8px 16px rgba(111, 92, 147, 0.05);
+}
+
+.pill-icon {
+  display: inline-grid;
+  place-items: center;
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  background: rgba(244, 203, 219, 0.8);
+  color: var(--purple-deep);
+  font-size: 0.7rem;
+}
+
+.mascot-stage {
+  position: fixed;
+  width: 180px;
+  height: 170px;
+  cursor: grab;
+  user-select: none;
+  z-index: 15;
+  left: 0;
+  top: 0;
+  pointer-events: auto;
+  flex-shrink: 0;
+}
+
+.mascot-shadow {
+  position: absolute;
+  left: 18px;
+  right: 18px;
+  bottom: 0;
+  height: 16px;
+  border-radius: 50%;
+  background: rgba(110, 90, 150, 0.15);
+  filter: blur(6px);
+}
+
+.mascot-stage:active {
+  cursor: grabbing;
+}
+
+.anime-girl {
+  position: absolute;
+  left: var(--mascot-x, 15px);
+  top: var(--mascot-y, 10px);
+  width: 150px;
+  height: 150px;
+  display: block;
+  filter: drop-shadow(0 14px 22px rgba(118, 96, 155, 0.12));
+  transform-origin: center bottom;
+  animation: mascotIdle 3s ease-in-out infinite;
+  transition: transform 0.18s ease, filter 0.18s ease, left 0.12s ease, top 0.12s ease;
+  cursor: pointer;
+}
+
+.anime-girl .eye {
+  transition: transform 0.2s ease, opacity 0.2s ease;
+}
+
+.anime-girl .mouth {
+  transition: opacity 0.2s ease, transform 0.2s ease;
+}
+
+.anime-girl[data-mood="focus"] .eye-left,
+.anime-girl[data-mood="focus"] .eye-right {
+  transform: scaleY(1);
+}
+
+.anime-girl[data-mood="break"] .eye-left,
+.anime-girl[data-mood="break"] .eye-right {
+  transform: scaleY(0.38);
+}
+
+.anime-girl[data-mood="done"] .eye-left,
+.anime-girl[data-mood="done"] .eye-right {
+  transform: scaleY(1.05) translateY(-1px);
+}
+
+.anime-girl[data-mood="focus"] .mouth-smile {
+  opacity: 1;
+}
+
+.anime-girl[data-mood="focus"] .mouth-happy,
+.anime-girl[data-mood="focus"] .mouth-sleep {
+  opacity: 0;
+}
+
