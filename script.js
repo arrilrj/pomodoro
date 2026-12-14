@@ -160,3 +160,72 @@ function persistState() {
     sessionHistory: state.sessionHistory,
   };
 
+  localStorage.setItem(STORAGE_KEY, JSON.stringify(payload));
+}
+
+function updateModeButtonState() {
+  modeButtons.forEach((button) => {
+    const isActive = button.dataset.mode === state.mode;
+    button.classList.toggle("active", isActive);
+  });
+}
+
+function updateSessionHistory() {
+  const now = new Date();
+  const startOfToday = new Date(now.getFullYear(), now.getMonth(), now.getDate()).getTime();
+  const startOfWeek = new Date(now.getFullYear(), now.getMonth(), now.getDate() - now.getDay()).getTime();
+  const todayCount = state.sessionHistory.filter((timestamp) => timestamp >= startOfToday).length;
+  const weekCount = state.sessionHistory.filter((timestamp) => timestamp >= startOfWeek).length;
+
+  todaySessionsEl.textContent = `${todayCount} ${todayCount === 1 ? "session" : "sessions"}`;
+  weekFocusBlocksEl.textContent = `${weekCount} focus blocks`;
+}
+
+function updateMascotMood() {
+  if (Date.now() - state.lastCompletedFocusAt < 4000 && !state.isRunning && state.mode === "focus") {
+    animeGirl.dataset.mood = "done";
+    return;
+  }
+
+  if (state.mode === "shortBreak" || state.mode === "longBreak") {
+    animeGirl.dataset.mood = "break";
+    return;
+  }
+
+  animeGirl.dataset.mood = "focus";
+}
+
+function updateDisplay() {
+  timeDisplay.textContent = formatTime(state.remainingSeconds);
+  roundCounter.textContent = String(Math.min(state.completedFocusSessions + 1, 4));
+  const dashboardStreak = document.getElementById("dashboardStreak");
+  if (dashboardStreak) dashboardStreak.textContent = `${state.streakCount} ${state.streakCount === 1 ? "day" : "days"}`;
+
+  if (state.mode === "focus") {
+    modeLabel.textContent = "Focus";
+  } else if (state.mode === "shortBreak") {
+    modeLabel.textContent = "Break";
+  } else {
+    modeLabel.textContent = "Long break";
+  }
+
+  const progress = Math.min(Math.max(getProgressPercent(), 0), 100);
+  timerRing.style.setProperty("--progress", progress.toFixed(2));
+  updateModeButtonState();
+  updateSessionHistory();
+  updateMascotMood();
+  document.body.classList.toggle("is-running", state.isRunning);
+  persistState();
+}
+
+function formatTime(totalSeconds) {
+  const minutes = Math.floor(totalSeconds / 60);
+  const seconds = totalSeconds % 60;
+  return `${String(minutes).padStart(2, "0")}:${String(seconds).padStart(2, "0")}`;
+}
+
+function getProgressPercent() {
+  const duration = getModeDuration(state.mode);
+  return ((duration - state.remainingSeconds) / duration) * 100;
+}
+
