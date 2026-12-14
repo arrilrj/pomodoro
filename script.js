@@ -538,3 +538,82 @@ function addTask() {
   const value = taskInput.value.trim();
   if (!value) return;
 
+  state.tasks.unshift({
+    id: `${Date.now()}-${Math.random().toString(16).slice(2)}`,
+    text: value,
+    done: false,
+  });
+
+  taskInput.value = "";
+  renderTasks();
+  persistState();
+}
+
+function initTasks() {
+  if (!Array.isArray(state.tasks)) state.tasks = [];
+  renderTasks();
+}
+
+function applyTheme(themeName) {
+  const selectedTheme = themeName || state.theme || "pastel";
+  document.body.dataset.theme = selectedTheme;
+  state.theme = selectedTheme;
+  themeSelect.value = selectedTheme;
+  persistState();
+}
+
+function applyAccentColor(colorValue) {
+  const accent = colorValue || state.accentColor || "#8f7abf";
+  const soft = mixHex(accent, "#fff8fb", 0.78);
+  const deep = mixHex(accent, "#3d2d5f", 0.4);
+  const lavender = mixHex(accent, "#f3ecff", 0.58);
+  const skinTone = mixHex(accent, "#f6d9bf", 0.25);
+  const purple = accent;
+  const purpleRgb = hexToRgb(purple);
+  const deepRgb = hexToRgb(deep);
+  const softRgb = hexToRgb(soft);
+
+  document.documentElement.style.setProperty("--purple", purple);
+  document.documentElement.style.setProperty("--purple-rgb", `${purpleRgb.r}, ${purpleRgb.g}, ${purpleRgb.b}`);
+  document.documentElement.style.setProperty("--purple-deep", deep);
+  document.documentElement.style.setProperty("--purple-deep-rgb", `${deepRgb.r}, ${deepRgb.g}, ${deepRgb.b}`);
+  document.documentElement.style.setProperty("--pink", soft);
+  document.documentElement.style.setProperty("--pink-rgb", `${softRgb.r}, ${softRgb.g}, ${softRgb.b}`);
+  document.documentElement.style.setProperty("--pink-soft", skinTone);
+  document.documentElement.style.setProperty("--pink-deep", mixHex(accent, "#efbfd0", 0.45));
+  document.documentElement.style.setProperty("--lavender", lavender);
+  document.documentElement.style.setProperty("--lavender-deep", mixHex(accent, "#cfb8ff", 0.48));
+  document.documentElement.style.setProperty("--mascot-main", accent);
+  document.documentElement.style.setProperty("--mascot-alt", soft);
+  document.documentElement.style.setProperty("--mascot-detail", deep);
+  document.documentElement.style.setProperty("--accent", accent);
+  document.documentElement.style.setProperty("--accent-strong", deep);
+  document.documentElement.style.setProperty("--accent-soft", soft);
+
+  state.accentColor = accent;
+  accentColorInput.value = accent;
+  persistState();
+}
+
+function bindEvents() {
+  modeButtons.forEach((button) => {
+    button.addEventListener("click", () => {
+      const selectedMode = button.dataset.mode;
+      switchMode(selectedMode);
+    });
+  });
+
+  startPauseButton.addEventListener("click", startTimer);
+  resetButton.addEventListener("click", resetTimer);
+
+  document.querySelectorAll("[data-step]").forEach((button) => {
+    button.addEventListener("click", () => {
+      const stepKey = button.dataset.step;
+      const direction = button.dataset.direction;
+      adjustDuration(stepKey, direction);
+    });
+  });
+
+  focusMinutesInput.addEventListener("input", handleDirectDurationInput);
+  breakMinutesInput.addEventListener("input", handleDirectDurationInput);
+
