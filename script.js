@@ -83,3 +83,80 @@ function loadSettings() {
   }
 }
 
+function hexToRgb(hex) {
+  const clean = hex.replace("#", "");
+  const value = clean.length === 3 ? clean.split("").map((char) => char + char).join("") : clean;
+  const numeric = Number.parseInt(value, 16);
+  return {
+    r: (numeric >> 16) & 255,
+    g: (numeric >> 8) & 255,
+    b: numeric & 255,
+  };
+}
+
+function rgbToHex(r, g, b) {
+  return `#${[r, g, b].map((channel) => clamp(channel, 0, 255).toString(16).padStart(2, "0")).join("")}`;
+}
+
+function mixHex(base, target, weight) {
+  const a = hexToRgb(base);
+  const b = hexToRgb(target);
+  const ratio = clamp(weight, 0, 1);
+  const r = Math.round(a.r * (1 - ratio) + b.r * ratio);
+  const g = Math.round(a.g * (1 - ratio) + b.g * ratio);
+  const bValue = Math.round(a.b * (1 - ratio) + b.b * ratio);
+  return rgbToHex(r, g, bValue);
+}
+
+function getModeDuration(mode) {
+  if (mode === "focus") return defaultSettings.focus * 60;
+  if (mode === "shortBreak") return defaultSettings.shortBreak * 60;
+  return defaultSettings.longBreak * 60;
+}
+
+loadSettings();
+
+const timeDisplay = document.getElementById("timeDisplay");
+const modeLabel = document.getElementById("modeLabel");
+const roundCounter = document.getElementById("roundCounter");
+const timerRing = document.getElementById("timerRing");
+const focusMinutesInput = document.getElementById("focusMinutes");
+const breakMinutesInput = document.getElementById("breakMinutes");
+const soundToggleButton = document.getElementById("soundToggle");
+const mascotStage = document.querySelector(".mascot-stage");
+const animeGirl = document.querySelector(".anime-girl");
+const taskInput = document.getElementById("taskInput");
+const addTaskButton = document.getElementById("addTask");
+const taskList = document.getElementById("taskList");
+const themeSelect = document.getElementById("themeSelect");
+const accentColorInput = document.getElementById("accentColor");
+const soundPresetSelect = document.getElementById("soundPreset");
+const focusModeToggle = document.getElementById("focusModeToggle");
+const returnButton = document.getElementById("returnButton");
+const todaySessionsEl = document.getElementById("todaySessions");
+const weekFocusBlocksEl = document.getElementById("weekFocusBlocks");
+const pageShell = document.querySelector(".page-shell");
+const mascotStageSize = { width: 180, height: 170 };
+
+const modeButtons = [...document.querySelectorAll(".mode-button")];
+const startPauseButton = document.getElementById("startPause");
+const resetButton = document.getElementById("reset");
+
+function persistState() {
+  const payload = {
+    focus: defaultSettings.focus,
+    shortBreak: defaultSettings.shortBreak,
+    longBreak: defaultSettings.longBreak,
+    theme: state.theme,
+    soundPreset: state.soundPreset,
+    accentColor: state.accentColor,
+    soundEnabled: state.soundEnabled,
+    completedFocusSessions: state.completedFocusSessions,
+    tasks: state.tasks,
+    streakCount: state.streakCount,
+    lastActiveDate: state.lastActiveDate,
+    mode: state.mode,
+    remainingSeconds: state.remainingSeconds,
+    sessionHistory: state.sessionHistory,
+  };
+
