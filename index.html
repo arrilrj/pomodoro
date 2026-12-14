@@ -30,3 +30,30 @@
             <span class="status-badge">On track</span>
           </div>
 
+          <div class="dashboard-grid">
+            <article class="summary-card">
+              <span class="summary-label">Today</span>
+              <strong id="todaySessions">0 sessions</strong>
+            </article>
+            <article class="summary-card">
+              <span class="summary-label">This week</span>
+              <strong id="weekFocusBlocks">0 focus blocks</strong>
+            </article>
+            <article class="summary-card accent-card">
+              <span class="summary-label">Streak</span>
+              <strong id="dashboardStreak">0 days</strong>
+            </article>
+          </div>
+        </section>
+
+        <section class="timer-section">
+          <div class="timer-outer">
+            <div class="timer-ring" id="timerRing" aria-live="polite" aria-atomic="true">
+              <div class="timer-inner">
+                <p class="mode-label" id="modeLabel">Focus</p>
+                <div class="time-text" id="timeDisplay">25:00</div>
+                <div class="round-text"><span id="roundCounter">1</span> / 4 rounds</div>
+              </div>
+            </div>
+          </div>
+
