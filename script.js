@@ -464,3 +464,77 @@ function adjustDuration(stepKey, direction) {
   const currentValue = Number(defaultSettings[stepKey]);
   const updatedValue = clamp(currentValue + nextValue, 1, stepKey === "focus" ? 60 : 30);
 
+  defaultSettings[stepKey] = updatedValue;
+
+  if (state.mode === stepKey) {
+    state.remainingSeconds = updatedValue * 60;
+  }
+
+  updateDurationInputValue(stepKey, updatedValue);
+  updateDisplay();
+}
+
+function handleDirectDurationInput(event) {
+  const input = event.target;
+  const stepKey = input.id === "focusMinutes" ? "focus" : "shortBreak";
+  const maxValue = stepKey === "focus" ? 60 : 30;
+  const numericValue = Number.parseInt(input.value, 10);
+
+  if (!Number.isFinite(numericValue)) {
+    updateDurationInputValue(stepKey, defaultSettings[stepKey]);
+    return;
+  }
+
+  const sanitizedValue = clamp(numericValue, 1, maxValue);
+  defaultSettings[stepKey] = sanitizedValue;
+
+  if (state.mode === stepKey) {
+    state.remainingSeconds = sanitizedValue * 60;
+  }
+
+  input.value = String(sanitizedValue);
+  updateDisplay();
+}
+
+function renderTasks() {
+  taskList.innerHTML = "";
+
+  state.tasks.forEach((task) => {
+    const item = document.createElement("li");
+    item.className = `task-item ${task.done ? "done" : ""}`;
+
+    const checkbox = document.createElement("input");
+    checkbox.type = "checkbox";
+    checkbox.checked = Boolean(task.done);
+    checkbox.setAttribute("aria-label", `Toggle task ${task.text}`);
+    checkbox.addEventListener("change", () => {
+      task.done = checkbox.checked;
+      renderTasks();
+      persistState();
+    });
+
+    const label = document.createElement("span");
+    label.textContent = task.text;
+
+    const removeButton = document.createElement("button");
+    removeButton.type = "button";
+    removeButton.className = "task-remove";
+    removeButton.textContent = "×";
+    removeButton.setAttribute("aria-label", `Remove task ${task.text}`);
+    removeButton.addEventListener("click", () => {
+      state.tasks = state.tasks.filter((entry) => entry.id !== task.id);
+      renderTasks();
+      persistState();
+    });
+
+    item.appendChild(checkbox);
+    item.appendChild(label);
+    item.appendChild(removeButton);
+    taskList.appendChild(item);
+  });
+}
+
+function addTask() {
+  const value = taskInput.value.trim();
+  if (!value) return;
+
