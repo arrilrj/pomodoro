@@ -91,3 +91,25 @@
               </svg>
             </div>
 
+            <button id="soundToggle" class="sound-toggle" type="button" aria-label="Toggle sound" aria-pressed="true" title="Sound on">🔊</button>
+          </div>
+
+        </section>
+
+        <section class="controls-panel">
+          <div class="selector-group" aria-label="Session selection">
+            <button class="mode-button active" data-mode="focus" type="button">Focus</button>
+            <button class="mode-button" data-mode="shortBreak" type="button">Break</button>
+            <button class="mode-button" data-mode="longBreak" type="button">Long break</button>
+          </div>
+
+          <div class="duration-row" aria-label="Session durations">
+            <div class="duration-box">
+              <label for="focusMinutes">Focus</label>
+              <div class="stepper">
+                <button type="button" data-step="focus" data-direction="down" aria-label="Decrease focus minutes">−</button>
+                <input id="focusMinutes" type="number" value="25" min="1" max="60" />
+                <button type="button" data-step="focus" data-direction="up" aria-label="Increase focus minutes">+</button>
+              </div>
+            </div>
+
