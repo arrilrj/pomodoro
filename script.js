@@ -229,3 +229,82 @@ function getProgressPercent() {
   return ((duration - state.remainingSeconds) / duration) * 100;
 }
 
+function petMascot() {
+  animeGirl.classList.remove("is-petted");
+  void animeGirl.offsetWidth;
+  animeGirl.classList.add("is-petted");
+
+  setTimeout(() => {
+    updateDisplay();
+  }, 900);
+}
+
+function stopTimer() {
+  if (state.intervalId) {
+    clearInterval(state.intervalId);
+    state.intervalId = null;
+  }
+  state.isRunning = false;
+  startPauseButton.textContent = "Start";
+}
+
+function switchMode(nextMode) {
+  stopTimer();
+  state.mode = nextMode;
+  state.remainingSeconds = getModeDuration(nextMode);
+  state.warningIssued = false;
+  updateDisplay();
+}
+
+function playTone(audioContext, frequency, startAt, duration, volume) {
+  const gainNode = audioContext.createGain();
+  const oscillator = audioContext.createOscillator();
+
+  oscillator.type = "sine";
+  oscillator.frequency.setValueAtTime(frequency, audioContext.currentTime + startAt);
+
+  gainNode.gain.setValueAtTime(0.0001, audioContext.currentTime + startAt);
+  gainNode.gain.exponentialRampToValueAtTime(volume, audioContext.currentTime + startAt + 0.03);
+  gainNode.gain.exponentialRampToValueAtTime(0.0001, audioContext.currentTime + startAt + duration);
+
+  oscillator.connect(gainNode);
+  gainNode.connect(audioContext.destination);
+
+  oscillator.start(audioContext.currentTime + startAt);
+  oscillator.stop(audioContext.currentTime + startAt + duration);
+}
+
+function setSoundEnabled(enabled) {
+  state.soundEnabled = enabled;
+  soundToggleButton.textContent = enabled ? "🔊" : "🔇";
+  soundToggleButton.setAttribute("aria-pressed", String(enabled));
+  soundToggleButton.title = enabled ? "Sound on" : "Sound off";
+  persistState();
+}
+
+function playWarningSound() {
+  if (!state.soundEnabled) return;
+
+  const AudioCtx = window.AudioContext || window.webkitAudioContext;
+  if (!AudioCtx) return;
+
+  const audioContext = new AudioCtx();
+  playTone(audioContext, 440, 0, 0.18, 0.12);
+  playTone(audioContext, 370, 0.22, 0.18, 0.1);
+
+  setTimeout(() => audioContext.close().catch(() => {}), 700);
+}
+
+function getSoundSequence(type) {
+  return SOUND_PRESETS[type] || SOUND_PRESETS["soft-chime"];
+}
+
+function playFinishSound() {
+  if (!state.soundEnabled) return;
+
+  const AudioCtx = window.AudioContext || window.webkitAudioContext;
+  if (!AudioCtx) return;
+
+  const audioContext = new AudioCtx();
+  const sequence = getSoundSequence(state.soundPreset);
+
