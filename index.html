@@ -131,3 +131,43 @@
 
           <button id="returnButton" class="return-button" type="button" aria-label="Return to full layout" hidden>Back</button>
 
+          <div class="utility-row" aria-label="Theme and sound settings">
+            <div class="utility-box">
+              <label for="themeSelect">Theme</label>
+              <select id="themeSelect" class="mini-select">
+                <option value="pastel">Pastel bloom</option>
+                <option value="lilac">Lilac haze</option>
+                <option value="berry">Berry cloud</option>
+                <option value="dark">Dark mode</option>
+              </select>
+            </div>
+            <div class="utility-box">
+              <label for="accentColor">Accent</label>
+              <input id="accentColor" type="color" value="#8f7abf" aria-label="Choose accent color" />
+            </div>
+            <div class="utility-box">
+              <label for="soundPreset">Sound</label>
+              <select id="soundPreset" class="mini-select">
+                <option value="soft-chime">Soft chime</option>
+                <option value="bell">Bell</option>
+                <option value="piano">Gentle piano</option>
+                <option value="kawaii">Kawaii</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="task-panel" aria-label="Focus task list">
+            <label class="task-label" for="taskInput">Focus tasks</label>
+            <div class="task-input-row">
+              <input id="taskInput" type="text" maxlength="80" placeholder="What are you working on?" />
+              <button id="addTask" class="mini-btn" type="button">Add</button>
+            </div>
+            <ul id="taskList" class="task-list" aria-live="polite"></ul>
+          </div>
+        </section>
+      </main>
+    </div>
+
+    <script src="script.js"></script>
+  </body>
+</html>
