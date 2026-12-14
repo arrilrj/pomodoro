@@ -11,3 +11,6 @@ A cute Pomodoro timer to help you focus, take breaks and track your tasks.
 
 ## Usage
 Open index.html in your browser. No installation needed.
+
+## Built With
+HTML, CSS and JavaScript.
